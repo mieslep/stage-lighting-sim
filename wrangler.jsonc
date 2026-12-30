@@ -1,0 +1,6 @@
+{
+  // Cloudflare serves docs/ as a plain static site.
+  "name": "stage-lighting-sim",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./docs" }
+}
