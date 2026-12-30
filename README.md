@@ -2,11 +2,11 @@
 
 A practice light board for students. Eight short lessons teach the board one step at a time, from turning on a light to saving a show. Full simulator mode is the same board without the help. A floating stage window shows photos of the stage lit to match, or a plan of where each light lands.
 
-**Open it:** https://mieslep.github.io/stage-lighting-sim/
+**Open it:** https://stage-lighting-sim.sparkling-cake-a740.workers.dev/
 
 ## Privacy
 
-There are no accounts, cookies, analytics or requests to other sites. Shows, their versions and lesson progress are saved in the browser's local storage on the student's own device. To move a show to another device, open the Browser tab and use Download, then "Open a downloaded show" on the other one.
+There are no accounts, cookies or analytics, and the page loads nothing from other sites. Cloudflare hosts it and, like any web host, handles visitors' connections. Shows, their versions and lesson progress are saved in the browser's local storage on the student's own device. To move a show to another device, open the Browser tab and use Download, then "Open a downloaded show" on the other one.
 
 ## How it works
 
@@ -16,6 +16,8 @@ The site is plain HTML and JavaScript in `docs/`, with no build step.
 - `lessons.js`: the guided lessons, written as plain steps
 - `maps.js`: one brightness map per light, made from photos of each light on its own
 - `plan.js`: where each light lands, in feet
+
+Cloudflare publishes `docs/` on every push to `main`, using `wrangler.jsonc`.
 
 To run it on your computer:
 
