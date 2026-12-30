@@ -14,7 +14,7 @@ The site is plain HTML and JavaScript in `docs/`, with no build step.
 
 - `index.html`: the board, the stage window and saved shows
 - `lessons.js`: the guided lessons, written as plain steps
-- `actor.js`: the stand-in actor and how light falls on it, which is an estimate
+- `actor.js`: the stand-in actor, the looks you can mix and match, and how light falls on them, which is an estimate
 - `maps.js`: one brightness map per light, made from photos of each light on its own
 - `plan.js`: where each light lands, in feet
 

@@ -39,6 +39,7 @@ main{flex:1;display:grid;grid-template:auto auto minmax(268px,1fr)/minmax(0,2.15
 #stageBox.free{position:fixed;z-index:6;width:400px;box-shadow:0 8px 28px #000}#stageBox.big{position:fixed;z-index:9;left:50%!important;top:50%!important;transform:translate(-50%,-50%);width:min(96vw,calc((100dvh - 90px)*1.94));box-shadow:0 0 0 100vmax #000b}
 #p-plan{padding:8px;background:var(--panel)}#p-plan>div+div{display:none}.big #p-plan{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;height:calc((100vw)*.45);max-height:calc(100dvh - 90px)}.big #p-plan>div{height:100%}.big #p-plan>div+div{display:block;overflow-y:auto}.big #plan{height:100%}
 canvas{display:block;width:100%;aspect-ratio:1168/600}
+#who{position:fixed;z-index:70;width:min(400px,calc(100vw - 12px));background:var(--tr);border:2px solid var(--trl);border-radius:8px;padding:10px 12px;display:grid;gap:8px;box-shadow:0 8px 30px #000a}#who[hidden]{display:none}#who h3{margin:0;font-size:15px}#who .wr{display:flex;gap:8px;align-items:center}#who .wr>span{width:112px;flex:none}#who .wr>label{flex:1;min-width:0;display:grid;gap:3px}#who select{width:100%}#who .wr>button:not(.dot){flex:1}#who .dot{width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:2px solid #0008}#who .dot[aria-pressed=true]{outline:3px solid var(--trb);outline-offset:1px}#who .tall{display:flex;gap:8px;align-items:center}#who .tall span{width:112px;flex:none}#who .tall input{flex:1;min-width:0}
 #acv{position:absolute;inset:0;pointer-events:none}#face{position:absolute;right:1.6%;top:3%;width:21%;aspect-ratio:1;border-radius:50%;border:2px solid var(--trl);background:#060607;pointer-events:none}#grab{position:absolute;cursor:grab;touch-action:none;border-radius:6px}#grab:hover{box-shadow:0 0 0 1px var(--trb)}#grab:active{cursor:grabbing}
 figcaption{position:absolute;left:10px;bottom:6px;font-size:14px;text-shadow:0 0 4px #000,0 0 4px #000}
 #load{position:absolute;inset:0;display:grid;place-items:center;background:#000;text-align:center;padding:16px}
@@ -104,7 +105,8 @@ dialog{background:var(--panel);color:var(--ink);border:2px solid var(--trl);bord
 <div class="pane" id="p-groups" hidden><div id="groups"></div><p class="dim" style="margin-top:10px">Pick a group to select its lights, or type g and its number. To make your own, select lights and type r g 20 Enter.</p></div>
 </section>
 <div id="side"><section class="panel" id="cues"><div class="head" style="margin-bottom:4px"><h2>Cue list</h2></div><div class="cue ch0" aria-hidden="true"><span></span><span>Cue</span><span>Fade</span><span>Label</span><span></span></div><div id="list"></div><div class="play"><button id="back">Stop / Back</button><button id="go">Go</button></div></section>
-<section id="stageBox" aria-label="Stage window"><div id="wBar"><h2>Stage <span>not on the real board</span></h2><button id="wPhoto" class="open" aria-pressed="true">Photo</button><button id="wPlan" class="open" aria-pressed="false">Plan</button><button id="wActor" class="open" title="Show or hide the stand-in actor">Actor</button><button id="wDock" hidden>Dock</button><button id="wBig">Expand</button><button id="wShut">Hide</button></div>
+<div id="who" role="dialog" aria-label="Actor" hidden></div>
+<section id="stageBox" aria-label="Stage window"><div id="wBar"><h2>Stage <span>not on the real board</span></h2><button id="wPhoto" class="open" aria-pressed="true">Photo</button><button id="wPlan" class="open" aria-pressed="false">Plan</button><button id="wActor" class="open" title="Choose, resize or hide the stand-in actor" aria-expanded="false" aria-controls="who">Actor</button><button id="wDock" hidden>Dock</button><button id="wBig">Expand</button><button id="wShut">Hide</button></div>
 <div id="wBody"><figure id="view" style="margin:0"><canvas id="stage" width="1168" height="600" role="img" aria-label="View of the stage from the audience, lit by the current look"></canvas><canvas id="acv" width="1168" height="600" aria-hidden="true"></canvas><canvas id="face" width="150" height="150" role="img" aria-label="Close-up of the actor's face"></canvas><div id="grab" role="button" tabindex="0"></div><figcaption id="cap"></figcaption><div id="load">Loading the stage photos</div></figure>
 <div id="p-plan" hidden><div><svg id="plan" viewBox="430 280 1200 750" role="group" aria-label="Plan of the stage and lights"></svg></div>
 <div><p class="dim" style="margin-bottom:10px">Select up to 4 lights to see where each one lands. Pick an area name to select the lights aimed there.</p><h3>Added lights</h3><p class="dim">Add a light, then drag it on the plan. Drag its cross to aim it. These are estimates, not photos.</p>
@@ -113,7 +115,7 @@ dialog{background:var(--panel);color:var(--ink);border:2px solid var(--trl);bord
 <dialog id="help"><div class="row"><h2 style="margin-right:auto">Help</h2><button id="helpX">Close</button></div><h3>What is on the real board?</h3><dl><dt>Real</dt><dd>The channel grid, Live and Blind, the command line, the cue list with Go and Stop / Back, and the Browser, Keyboard, Color picker and Groups tabs. The commands are the same. On the real board some of these look different or sit in other places.</dd><dt>Only here</dt><dd>Anything teal: the lessons, this Help and the Stage window with its photo, plan, added lights and stand-in actor. The glowing keys, shortcut letters and tips are also only here. Full simulator hides everything teal except the top bar and the Stage window.</dd><dt>Simplified</dt><dd>The Browser tab keeps shows in this web browser instead of on the board, and the color picker has fewer choices. Faded keys exist on the real board but do nothing here.</dd></dl><h3>What the words mean</h3><dl><dt>Channel</dt><dd>A light's number.</dd><dt>Cue</dt><dd>A saved look: the brightness and color of every light at one moment in the show.</dd><dt>Cue list</dt><dd>All the cues, in the order they run.</dd><dt>Live</dt><dd>Your changes show on stage right away.</dd><dt>Blind</dt><dd>You change a cue without changing the stage.</dd><dt>Record</dt><dd>Save the look on stage as a cue.</dd><dt>Update</dt><dd>Save your changes into the cue that is on stage.</dd><dt>Cue only</dt><dd>Recording changes that one cue and no others.</dd><dt>Group</dt><dd>A set of lights with its own number.</dd><dt>Fade</dt><dd>How many seconds a cue takes to change the lights.</dd></dl><h3>Commands to try</h3><ul class="try" id="try"></ul><h3>Good to know</h3>
 <p>You can type every command on your keyboard. The small print on each key is its shortcut.</p>
 <p>A single digit after At means tens: <b>a5</b> is 50% and <b>a05</b> is 5%. The minus key means "except", so use <b>t</b> for a range of lights.</p>
-<p>Drag the actor in the Stage window to see how they are lit. The light on the actor is an estimate, worked out from where each light lands.</p>
+<p>Drag the actor in the Stage window to see how they are lit. The Actor button changes their look and height. The light on the actor is an estimate, worked out from where each light lands.</p>
 <p>The stage view combines photos of each light on its own. Lights 2, 5, 13, 20, 21, 22 and 32 were adjusted to match how they look on stage now. Colors and brightness are close, but check the final look on the real stage.</p></dialog>
 <script src="maps.js"></script><script src="plan.js"></script><script src="lessons.js"></script><script src="actor.js"></script>
 <script>
@@ -211,22 +213,22 @@ function stand(x,y){y=Math.max(-5,Math.min(13,y));if(y>7.4&&y<8.6)y=y>8?8.6:7.4;
 /* light at a height on the body: follow the beam past the actor to where it lands, and read the photo of that light there */
 function reach(c,L,A,z){const s=(x,y)=>{const[px,py]=toPx(x,y,onDeck(y)),i=Math.round(px/4),j=Math.round(py/4);if(i<0||j<0||i>=W/4||j>=H/4)return 0;const v=lum[c]?.[j*W/4+i]/255||0;return v*v*1.6}
   const k=z/Math.max(1,L.z-z-A[2]),dx=(A[0]-L.x)*k,dy=(A[1]-L.y)*k,q=Math.min(1,dy>0?(13.4-A[1])/dy:dy<0?(A[1]+4.5)/-dy:1);return .3*s(A[0],A[1])+.35*s(A[0]+dx*q/2,A[1]+dy*q/2)+.35*s(A[0]+dx*q,A[1]+dy*q)}
-let man=null,manAt='',manMs=0
+let man=null,manAt='',manLk=''
 function aimActor(){const a=wn.actor,A=[a.x,a.y,onDeck(a.y)],v=[A[0]-CAM[0],A[1]-CAM[1]],l=Math.hypot(...v),view=[v[0]/l,v[1]/l]
   const down=p=>{const y=(705-p)/25.3;return y>8?8+(y-8)*6/8:y},rig=[...Object.entries(POS).map(([c,p])=>({c:+c,x:(p[0]-1076)/25.3,y:down(p[1]),z:10.5})),...S.extras.map(x=>({c:x.n,x:x.x,y:x.y,z:x.z}))]
   const L=rig.map(q=>({...q,s:slot(q.c),e:Array.from({length:10},(_,i)=>reach(q.c,q,A,i/1.5))})).filter(q=>Math.max(...q.e)>.002)
-  man.aim(man.body,A,L,view);man.aim(man.face,A,L,view)}
+  man.aim(man.body,A,L,view,a.h/68.4);man.aim(man.face,A,L,view,a.h/68.4)}
 function drawActor(u,e){const a=wn.actor,g=$('acv').getContext('2d');g.clearRect(0,0,W,H);if(!a.on||!ready||wn.plan)return
-  man??=makeActor();const at=[a.x,a.y,JSON.stringify(S.extras),beams].join();if(at!==manAt){manAt=at;aimActor()}
+  man??=makeActor();const lk=[a.hair,a.clothes,a.skin,a.tint,a.shirt].join();if(lk!==manLk){manLk=lk;manAt='';man.wear(a)}const at=[a.x,a.y,a.h,JSON.stringify(S.extras),beams].join();if(at!==manAt){manAt=at;aimActor()}
   const f=[0,0,0];for(let i=1;i<N;i++)for(let k=0;k<3;k++)f[k]+=u[i*3+k]*.012 // a little light bounces around the room
   man.shade(man.body,u,e*3.2,f);man.shade(man.face,u,e*3.2,f)
-  const z=onDeck(a.y),[px,py,s]=toPx(a.x,a.y,z),h=man.body.span*s,w=h*man.body.w/man.body.h
+  const z=onDeck(a.y),[px,py,s]=toPx(a.x,a.y,z),h=man.body.span*s*a.h/68.4,w=h*man.body.w/man.body.h
   g.save();g.translate(px,py);g.scale(1,.22);const sh=g.createRadialGradient(0,0,0,0,0,s*.95);sh.addColorStop(0,'#000b');sh.addColorStop(1,'#0000');g.fillStyle=sh;g.fillRect(-s,-s,2*s,2*s);g.restore()
-  g.imageSmoothingQuality='high';g.drawImage(man.body.cv,px-w/2,py-h+.09*s,w,h)
+  g.imageSmoothingQuality='high';g.drawImage(man.body.cv,px-w/2,py-h+(man.body.span/2-man.body.cz)*s*a.h/68.4,w,h)
   const q=$('face').getContext('2d');q.clearRect(0,0,150,150);q.drawImage(man.face.cv,0,0)}
 const spot=()=>{const y=up(wn.actor.y);return ZONES.reduce((b,z)=>{const d=Math.hypot(z[2]-wn.actor.x,z[3]-y);return d<b[0]?[d,z[1]]:b},[99,''])[1].toLowerCase()}
-function placeActor(){const a=wn.actor,G=$('grab');$('wActor').setAttribute('aria-pressed',a.on);G.hidden=$('face').hidden=$('acv').hidden=!a.on
-  const[px,py,s]=toPx(a.x,a.y,onDeck(a.y));G.style.left=(px-s)/W*100+'%';G.style.top=(py-5.8*s)/H*100+'%';G.style.width=2*s/W*100+'%';G.style.height=5.9*s/H*100+'%';G.setAttribute('aria-label',`Actor, ${spot()}. Drag, or use the arrow keys, to move.`);dirty=true}
+function placeActor(){const a=wn.actor,G=$('grab');G.hidden=$('face').hidden=$('acv').hidden=!a.on
+  const[px,py,s]=toPx(a.x,a.y,onDeck(a.y));G.style.left=(px-s)/W*100+'%';const tall=a.h/12+.15;G.style.top=(py-tall*s)/H*100+'%';G.style.width=2*s/W*100+'%';G.style.height=(tall+.1)*s/H*100+'%';G.setAttribute('aria-label',`Actor, ${spot()}. Drag, or use the arrow keys, to move.`);dirty=true}
 function moveActor(x,y){const[p,q]=stand(x,y);Object.assign(wn.actor,{x:p,y:q});placeActor();if(wn.plan)plan()}
 function dragActor(v,where){v.preventDefault();v.stopPropagation();const mv=e=>moveActor(...where(e)),end=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);put('lightboard.window',wn);if(wn.plan)plan()}
   addEventListener('pointermove',mv);addEventListener('pointerup',end);addEventListener('pointercancel',end)}
@@ -446,11 +448,28 @@ $('showName').onclick=()=>tab('file')
 $('cueOnly').onclick=()=>say('Cue only: recording changes just that cue. The cues after it stay as they are.')
 /* ---------- the stage window: docked, dragged anywhere, expanded or hidden ---------- */
 const w0={x:null,y:0,shut:false,big:false,plan:false,actor:{on:true,x:0,y:2}},wn={...w0,...read('lightboard.window'),big:false}
+const anyOf=a=>a[Math.random()*a.length|0],anyone=()=>({hair:Math.random()*ACTOR.hair.length|0,clothes:Math.random()*ACTOR.clothes.length|0,skin:anyOf(ACTOR.skin),tint:anyOf(ACTOR.tint),shirt:anyOf(ACTOR.shirt),h:56+(Math.random()*19|0)})
+wn.actor={...w0.actor,...anyone(),...wn.actor};put('lightboard.window',wn)
 function win(o){Object.assign(wn,o);const b=$('stageBox'),c=b.classList;c.toggle('free',wn.x!=null);c.toggle('shut',wn.shut);c.toggle('big',wn.big);b.style.left=wn.x!=null?wn.x+'px':'';b.style.top=wn.x!=null?wn.y+'px':''
   if(wn.x!=null&&!wn.big){wn.x=Math.max(0,Math.min(innerWidth-b.offsetWidth,wn.x));wn.y=Math.max(0,Math.min(innerHeight-b.offsetHeight,wn.y));b.style.left=wn.x+'px';b.style.top=wn.y+'px'}
   $('wDock').hidden=wn.x==null||wn.big;$('wBig').textContent=wn.big?'Shrink':'Expand';$('wShut').textContent=wn.shut?'Show':'Hide';$('wShut').hidden=wn.big
   $('view').hidden=wn.plan;$('p-plan').hidden=!wn.plan;$('wPhoto').setAttribute('aria-pressed',!wn.plan);$('wPlan').setAttribute('aria-pressed',wn.plan);put('lightboard.window',wn);placeActor();if(wn.plan)plan();coach()}
-$('wActor').onclick=()=>win({actor:{...wn.actor,on:!wn.actor.on}})
+/* the actor picker */
+const feet=h=>`${h/12|0}\u2032 ${h%12}\u2033`
+function picker(){const a=wn.actor,b=$('who'),set=o=>{win({actor:{...wn.actor,...o}});picker()},had=document.activeElement?.dataset.w
+  const drop=(k,t)=>el('label',{},t,(()=>{const s=el('select',{},...ACTOR[k].map((n,i)=>el('option',{value:i},n)));s.value=a[k];s.dataset.w=k;s.onchange=()=>set({[k]:+s.value});return s})())
+  const dots=(k,t)=>el('div',{className:'wr'},el('span',{},t),...ACTOR[k].map((c,i)=>{const d=el('button',{className:'dot'});d.style.background=c;d.dataset.w=k+i;d.setAttribute('aria-label',`${t} ${i+1} of ${ACTOR[k].length}`);d.setAttribute('aria-pressed',a[k]===c);d.onclick=()=>set({[k]:c});return d}))
+  const n=el('b',{},feet(a.h)),r=el('input',{type:'range',min:ACTOR.low,max:ACTOR.high,step:1});r.value=a.h;r.dataset.w='h';r.setAttribute('aria-valuetext',feet(a.h));r.oninput=()=>{win({actor:{...wn.actor,h:+r.value}});n.textContent=feet(+r.value);r.setAttribute('aria-valuetext',n.textContent)}
+  const btn=(w,t,f)=>{const q=el('button',{},t);q.dataset.w=w;q.onclick=f;return q}
+  b.replaceChildren(el('h3',{},'Actor'),el('div',{className:'wr'},drop('hair','Hair'),drop('clothes','Clothes')),dots('skin','Skin tone'),dots('tint',a.hair===6?'Headscarf color':'Hair color'),dots('shirt','Clothes color'),el('label',{className:'tall'},el('span',{},'Height ',n),r),el('div',{className:'wr'},btn('any','Surprise me',()=>set(anyone())),btn('on',a.on?'Hide actor':'Show actor',()=>set({on:!wn.actor.on})),btn('ok','Done',()=>who(false))))
+  if(had)b.querySelector(`[data-w="${had}"]`)?.focus()
+  const s=$('stageBox').getBoundingClientRect(),w=b.offsetWidth,h=b.offsetHeight,y=s.top-h-6>=0?s.top-h-6:s.bottom+h+6<=innerHeight?s.bottom+6:Math.max(6,Math.min(innerHeight-h-6,s.top+44))
+  b.style.top=y+'px';b.style.left=Math.max(6,Math.min(innerWidth-w-6,wn.big?s.left+8:s.right-w))+'px'}
+function who(open){$('who').hidden=!open;$('wActor').setAttribute('aria-expanded',open);if(open){picker();$('who').querySelector('select').focus()}else $('wActor').focus()}
+$('wActor').onclick=()=>who($('who').hidden)
+$('who').onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')who(false)}
+addEventListener('pointerdown',e=>{if(!$('who').hidden&&!e.target.closest?.('#who,#stageBox'))who.call(null,false)})
+for(const k of ['wBig','wShut','wDock'])$(k).addEventListener('click',()=>{$('who').hidden=true;$('wActor').setAttribute('aria-expanded',false)})
 $('wPhoto').onclick=()=>win({plan:false});$('wPlan').onclick=()=>win({plan:true});$('wDock').onclick=()=>win({x:null});$('wBig').onclick=()=>win({big:!wn.big,shut:false});$('wShut').onclick=()=>win({shut:!wn.shut})
 $('wBar').onpointerdown=e=>{if(e.target.closest('button')||wn.big||innerWidth<=1000)return;e.preventDefault();const b=$('stageBox').getBoundingClientRect(),dx=e.clientX-b.left,dy=e.clientY-b.top;let go=false
   const mv=v=>{if(!go&&Math.hypot(v.clientX-e.clientX,v.clientY-e.clientY)<5)return;go=true;win({x:v.clientX-dx,y:v.clientY-dy})},up=()=>{for(const k of['pointerup','pointercancel'])removeEventListener(k,up);removeEventListener('pointermove',mv)}
@@ -466,7 +485,7 @@ const ctx={get S(){return S},get tok(){return tok},get shown(){return shown},get
   label:(n,t)=>{const i=$('list').querySelector(`[data-l="${n}"]`);i.value=t;i.onchange();i.blur()},
   saveAs:n=>{let m=n;for(let k=2;shows().some(s=>s.name===m);k++)m=`${n} ${k}`;$('fName').value=m;saveAs()}}
 const keepLearn=()=>put('lightboard.learn',learn)
-function lesson(i){if(!stash)stash={S,file,hist};learn.i=i;keepLearn();st=0;good=false;memo={};hist=[];tok=[];shown='';sel=new Set;bq=null;mode='live';file=null;const l=LESSONS[i];adopt(clean({...blank(),...l.from?.()}));win({shut:false,plan:false,big:false,...l.actor&&{actor:{on:true,x:l.actor[0],y:l.actor[1]}}});tab('keys');say('')}
+function lesson(i){if(!stash)stash={S,file,hist};learn.i=i;keepLearn();st=0;good=false;memo={};hist=[];tok=[];shown='';sel=new Set;bq=null;mode='live';file=null;const l=LESSONS[i];adopt(clean({...blank(),...l.from?.()}));win({shut:false,plan:false,big:false,...l.actor&&{actor:{...wn.actor,on:true,x:l.actor[0],y:l.actor[1]}}});tab('keys');say('')}
 function quit(){st=-1;if(stash){const o=stash;stash=null;file=o.file;hist=o.hist;tok=[];shown='';sel=new Set;bq=null;mode='live';adopt(o.S);say('Your own show is back on the board.')}files();coach()}
 function next(){const l=LESSONS[learn.i];if(st<0)return lesson(learn.i);good=false;memo={};st++
   if(st>=l.steps.length){if(!learn.done.includes(learn.i))learn.done.push(learn.i);const n=learn.i+1;if(n<LESSONS.length)return lesson(n);learn.i=0;keepLearn();st=-1;return quit()}
